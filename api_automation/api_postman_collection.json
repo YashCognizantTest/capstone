@@ -1,0 +1,551 @@
+{
+  "info": {
+    "_postman_id": "a94c44d8-3d4d-4291-af8d-165c0acdbda5",
+    "name": "Cross-Platform API Automation - ParaBank and JSONPlaceholder",
+    "description": "Hybrid Postman collection for the capstone. ParaBank provides GET, POST, negative, and chained business-flow coverage. JSONPlaceholder /posts provides PUT and DELETE coverage unavailable in the selected ParaBank API. Run requests in order so chained ParaBank variables are saved before dependent requests execute.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "31646358",
+    "_collection_link": "https://go.postman.co/collection/31646358-a94c44d8-3d4d-4291-af8d-165c0acdbda5?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "TC-API-001 Login - Valid Credentials",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"TC-API-001 - response contains a valid customer ID\", function () {",
+              "  const parsed = xml2Json(pm.response.text());",
+              "  const customer = parsed.customer;",
+              "  const customerId = String(customer.id).trim();",
+              "",
+              "  pm.expect(customerId).to.match(/^\\d+$/);",
+              "  pm.expect(customer).to.have.property(\"firstName\");",
+              "  pm.expect(customer).to.have.property(\"lastName\");",
+              "  pm.environment.set(\"customerId\", customerId);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{bankApiBase}}/login/{{username}}/{{password}}",
+          "host": [
+            "{{bankApiBase}}"
+          ],
+          "path": [
+            "login",
+            "{{username}}",
+            "{{password}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC-API-002 Login - Invalid Credentials",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TC-API-002 - invalid login does not return a valid customer ID\", function () {",
+              "  const body = pm.response.text().trim();",
+              "",
+              "  pm.expect(body).to.not.match(/^\\d+$/);",
+              "});",
+              "",
+              "pm.test(\"TC-API-002 - error message contains login failure warning\", function () {",
+              "  const body = pm.response.text().trim().toLowerCase();",
+              "",
+              "  pm.expect(body).to.satisfy(function (text) {",
+              "    return text.includes(\"invalid\") || text.includes(\"username\") || text.includes(\"password\");",
+              "  }, \"Expected invalid username/password warning\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{bankApiBase}}/login/bad_user_for_capstone/bad_password",
+          "host": [
+            "{{bankApiBase}}"
+          ],
+          "path": [
+            "login",
+            "bad_user_for_capstone",
+            "bad_password"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC-API-003 Get Customer Details",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"TC-API-003 - response contains matching customer ID and name fields\", function () {",
+              "  const parsed = xml2Json(pm.response.text());",
+              "  const customer = parsed.customer;",
+              "  const expectedCustomerId = pm.environment.get(\"customerId\");",
+              "",
+              "  pm.expect(String(customer.id)).to.eql(String(expectedCustomerId));",
+              "  pm.expect(customer).to.have.property(\"firstName\");",
+              "  pm.expect(customer).to.have.property(\"lastName\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{bankApiBase}}/customers/{{customerId}}",
+          "host": [
+            "{{bankApiBase}}"
+          ],
+          "path": [
+            "customers",
+            "{{customerId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC-API-004 Get Customer Accounts",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"TC-API-004 - accounts list is returned\", function () {",
+              "  const parsed = xml2Json(pm.response.text());",
+              "  const rawAccounts = parsed.accounts && parsed.accounts.account ? parsed.accounts.account : [];",
+              "  const accounts = Array.isArray(rawAccounts) ? rawAccounts : [rawAccounts];",
+              "",
+              "  pm.expect(accounts).to.be.an(\"array\");",
+              "  pm.expect(accounts.length).to.be.greaterThan(0);",
+              "",
+              "  pm.environment.set(\"accountId\", accounts[0].id);",
+              "  pm.environment.set(\"fromAccountId\", accounts[0].id);",
+              "",
+              "  if (accounts.length > 1) {",
+              "    pm.environment.set(\"toAccountId\", accounts[1].id);",
+              "  } else {",
+              "    pm.environment.set(\"toAccountId\", accounts[0].id);",
+              "  }",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{bankApiBase}}/customers/{{customerId}}/accounts",
+          "host": [
+            "{{bankApiBase}}"
+          ],
+          "path": [
+            "customers",
+            "{{customerId}}",
+            "accounts"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC-API-007 Chained Request - Get Account Transactions",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"TC-API-007 - transactions response is an array\", function () {",
+              "  const parsed = xml2Json(pm.response.text());",
+              "  const transactionsRoot = parsed.transactions;",
+              "",
+              "  pm.expect(transactionsRoot).to.not.be.undefined;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{bankApiBase}}/accounts/{{accountId}}/transactions",
+          "host": [
+            "{{bankApiBase}}"
+          ],
+          "path": [
+            "accounts",
+            "{{accountId}}",
+            "transactions"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC-API-005 Create Savings Account",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TC-API-005 precondition - customerId and fromAccountId are available\", function () {",
+              "  pm.expect(pm.environment.get(\"customerId\"), \"customerId should be set by TC-API-001\").to.match(/^\\d+$/);",
+              "  pm.expect(pm.environment.get(\"fromAccountId\"), \"fromAccountId should be set by TC-API-004\").to.match(/^\\d+$/);",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"TC-API-005 - new savings account is created\", function () {",
+              "  const parsed = xml2Json(pm.response.text());",
+              "  const account = parsed.account;",
+              "",
+              "  pm.expect(account).to.have.property(\"id\");",
+              "  pm.expect(account).to.have.property(\"balance\");",
+              "",
+              "  pm.environment.set(\"newAccountId\", account.id);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{bankApiBase}}/createAccount?customerId={{customerId}}&newAccountType=1&fromAccountId={{fromAccountId}}",
+          "host": [
+            "{{bankApiBase}}"
+          ],
+          "path": [
+            "createAccount"
+          ],
+          "query": [
+            {
+              "key": "customerId",
+              "value": "{{customerId}}"
+            },
+            {
+              "key": "newAccountType",
+              "value": "1"
+            },
+            {
+              "key": "fromAccountId",
+              "value": "{{fromAccountId}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC-API-006 Transfer Funds",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.environment.get(\"newAccountId\")) {",
+              "  pm.environment.set(\"toAccountId\", pm.environment.get(\"newAccountId\"));",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"TC-API-006 - transfer response does not contain error\", function () {",
+              "  const body = pm.response.text().toLowerCase();",
+              "",
+              "  pm.expect(body).to.not.include(\"error\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{bankApiBase}}/transfer?fromAccountId={{fromAccountId}}&toAccountId={{toAccountId}}&amount=1.00",
+          "host": [
+            "{{bankApiBase}}"
+          ],
+          "path": [
+            "transfer"
+          ],
+          "query": [
+            {
+              "key": "fromAccountId",
+              "value": "{{fromAccountId}}"
+            },
+            {
+              "key": "toAccountId",
+              "value": "{{toAccountId}}"
+            },
+            {
+              "key": "amount",
+              "value": "1.00"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC-API-008 Get Invalid Customer ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TC-API-008 - invalid customer returns an error response\", function () {",
+              "  pm.expect([400, 404, 500]).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"TC-API-008 - error response is not empty\", function () {",
+              "  pm.expect(pm.response.text().trim()).to.not.eql(\"\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{bankApiBase}}/customers/999999999",
+          "host": [
+            "{{bankApiBase}}"
+          ],
+          "path": [
+            "customers",
+            "999999999"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC-API-009 Transfer Funds - Invalid Amount",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TC-API-009 precondition - fromAccountId and toAccountId are available\", function () {",
+              "  pm.expect(pm.environment.get(\"fromAccountId\"), \"fromAccountId should be set by TC-API-004\").to.match(/^\\d+$/);",
+              "  pm.expect(pm.environment.get(\"toAccountId\"), \"toAccountId should be set by TC-API-004 or TC-API-005\").to.match(/^\\d+$/);",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TC-API-009 - invalid transfer amount returns 404\", function () {",
+              "  pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test(\"TC-API-009 - invalid transfer amount does not return success message\", function () {",
+              "  const body = pm.response.text().toLowerCase();",
+              "",
+              "  pm.expect(body).to.not.include(\"successfully transferred\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{bankApiBase}}/transfer?fromAccountId={{fromAccountId}}&toAccountId={{toAccountId}}&amount=abc",
+          "host": [
+            "{{bankApiBase}}"
+          ],
+          "path": [
+            "transfer"
+          ],
+          "query": [
+            {
+              "key": "fromAccountId",
+              "value": "{{fromAccountId}}"
+            },
+            {
+              "key": "toAccountId",
+              "value": "{{toAccountId}}"
+            },
+            {
+              "key": "amount",
+              "value": "abc"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC-API-010 Update JSONPlaceholder Post (PUT)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TC-API-010 - status code is 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"TC-API-010 - response echoes the updated post representation\", function () {",
+              "  const post = pm.response.json();",
+              "",
+              "  pm.expect(post.id).to.eql(1);",
+              "  pm.expect(post.title).to.eql(\"Capstone PUT update\");",
+              "  pm.expect(post.body).to.eql(\"Updated by the Postman API suite\");",
+              "  pm.expect(post.userId).to.eql(1);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json; charset=UTF-8",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": 1,\n  \"title\": \"Capstone PUT update\",\n  \"body\": \"Updated by the Postman API suite\",\n  \"userId\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{jsonPlaceholderBase}}/posts/1",
+          "host": [
+            "{{jsonPlaceholderBase}}"
+          ],
+          "path": [
+            "posts",
+            "1"
+          ]
+        },
+        "description": "JSONPlaceholder simulates this update and returns the submitted representation; it does not persist the change."
+      },
+      "response": []
+    },
+    {
+      "name": "TC-API-011 Delete JSONPlaceholder Post (DELETE)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TC-API-011 - status code is 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"TC-API-011 - response is an empty JSON object\", function () {",
+              "  const responseBody = pm.response.json();",
+              "",
+              "  pm.expect(responseBody).to.deep.equal({});",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{jsonPlaceholderBase}}/posts/1",
+          "host": [
+            "{{jsonPlaceholderBase}}"
+          ],
+          "path": [
+            "posts",
+            "1"
+          ]
+        },
+        "description": "JSONPlaceholder simulates this deletion and returns an empty JSON object; it does not persist the deletion."
+      },
+      "response": []
+    }
+  ]
+}

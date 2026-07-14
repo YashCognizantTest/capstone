@@ -1,0 +1,52 @@
+API AUTOMATION VERIFICATION RESULTS
+
+Date: 2026-07-13
+Environment: Personal macOS laptop
+Runner: Newman invoked through npx
+Collection: ParaBank_Postman_Collection.json
+Environment file: ParaBank_Postman_Environment.json
+
+RESULT
+
+Iterations: 1 executed, 0 failed
+Requests: 11 executed, 0 failed
+Test scripts: 11 executed, 0 failed
+Prerequest scripts: 3 executed, 0 failed
+Assertions: 24 executed, 0 failed
+Total duration: approximately 4.1 seconds
+Average response time: 359 ms
+Minimum response time: 152 ms
+Maximum response time: 1516 ms
+Data received: approximately 23.13 kB
+
+METHOD COVERAGE
+
+GET: Covered by ParaBank login, customer, accounts, transactions, and negative requests
+POST: Covered by ParaBank account creation and transfer requests
+PUT: Covered by JSONPlaceholder PUT /posts/1
+DELETE: Covered by JSONPlaceholder DELETE /posts/1
+
+REQUIRED SPECIAL COVERAGE
+
+Negative/404: TC-API-009 returned and asserted 404 for a non-numeric transfer amount
+Chained request: Login saved customerId; accounts used customerId and saved account ids; transactions/account creation/transfer reused those ids
+
+LIVE JSONPLACEHOLDER RESULTS
+
+PUT /posts/1 returned 200 and echoed id, title, body, and userId.
+DELETE /posts/1 returned 200 and an empty JSON object.
+JSONPlaceholder simulates these writes and does not persist them.
+
+PARABANK STATE CHANGE NOTE
+
+The verified full run created one demo savings account and executed one $1.00 demo transfer using the chained test account data.
+
+WARNING
+
+Newman reported that Postman's xml2Json helper is deprecated and recommends xml2js. The warning did not fail this run; all current assertions passed. Migration can be treated as a future maintenance improvement rather than a submission blocker.
+
+FINAL EVIDENCE STILL NEEDED
+
+Run the imported collection from the Postman GUI on the intended work laptop and capture the Runner summary showing all 11 requests and all assertions passing. Save it as:
+
+../screenshots/api_postman_hybrid_collection_pass.png

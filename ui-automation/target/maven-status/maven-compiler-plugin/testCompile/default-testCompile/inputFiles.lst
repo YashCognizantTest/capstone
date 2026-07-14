@@ -1,0 +1,12 @@
+/Users/yash/Desktop/YashVen_Capstone/ui-automation/src/test/java/base/BaseTest.java
+/Users/yash/Desktop/YashVen_Capstone/ui-automation/src/test/java/pages/AccountsOverviewPage.java
+/Users/yash/Desktop/YashVen_Capstone/ui-automation/src/test/java/pages/HomePage.java
+/Users/yash/Desktop/YashVen_Capstone/ui-automation/src/test/java/pages/OpenAccountPage.java
+/Users/yash/Desktop/YashVen_Capstone/ui-automation/src/test/java/pages/RegisterPage.java
+/Users/yash/Desktop/YashVen_Capstone/ui-automation/src/test/java/pages/TransferFundsPage.java
+/Users/yash/Desktop/YashVen_Capstone/ui-automation/src/test/java/tests/LoginTests.java
+/Users/yash/Desktop/YashVen_Capstone/ui-automation/src/test/java/tests/OpenAccountTests.java
+/Users/yash/Desktop/YashVen_Capstone/ui-automation/src/test/java/tests/RegisterTests.java
+/Users/yash/Desktop/YashVen_Capstone/ui-automation/src/test/java/tests/TransferFundsTests.java
+/Users/yash/Desktop/YashVen_Capstone/ui-automation/src/test/java/utils/Configs.java
+/Users/yash/Desktop/YashVen_Capstone/ui-automation/src/test/java/utils/ScreenshotUtil.java
